@@ -52,7 +52,7 @@ jobs:
           (cd dist && zip -r "../release/HELLGATE-2D-${TAG}-web.zip" .)
           cp dist/standalone.html "release/HELLGATE-2D-${TAG}-standalone.html"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web-assets
           path: release/*
@@ -93,7 +93,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: node scripts/build-apk.mjs
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: release/*.apk
@@ -139,7 +139,7 @@ jobs:
           Copy-Item $exe.FullName "release/HELLGATE-2D-$tag-windows-x64.exe" -Force
           Get-Item "release/HELLGATE-2D-$tag-windows-x64.exe" | Format-List Name, Length
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-exe
           path: release/*.exe
