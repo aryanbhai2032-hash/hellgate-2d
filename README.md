@@ -9,14 +9,15 @@ A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** playable on
 
 ## Downloads
 
-Grab the latest builds directly from [**GitHub Releases**](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/latest):
+Download directly from the [**`downloads/` folder**](downloads/) in this repository **or** from [**GitHub Releases (`v1.0.0`)**](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/latest):
 
-| Platform | File | Notes |
-| --- | --- | --- |
-| **Windows (x64)** | `HELLGATE-2D-v1.0.0-windows-x64.exe` | Portable standalone executable — double-click and play (`F11` toggles fullscreen) |
-| **Android (7.0+)** | `HELLGATE-2D-v1.0.0-android.apk` | Signed landscape APK with multi-touch aiming, D-pad, strafe, MAP, USE, and FIRE controls |
-| **Offline Web** | `HELLGATE-2D-v1.0.0-standalone.html` | Single-file HTML game — works offline in any browser |
-| **Web Archive** | `HELLGATE-2D-v1.0.0-web.zip` / `.tar.gz` | Static site bundle for hosting anywhere |
+| Platform | Direct Repo File | Release Asset | Notes |
+| --- | --- | --- | --- |
+| **Windows (x64)** | [`downloads/HELLGATE-2D-v1.0.0-windows-x64.exe`](downloads/HELLGATE-2D-v1.0.0-windows-x64.exe) | [`.exe` (~80.2 MB)](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/HELLGATE-2D-v1.0.0-windows-x64.exe) | Portable standalone executable — double-click and play (`F11` toggles fullscreen) |
+| **Android (7.0+)** | [`downloads/HELLGATE-2D-v1.0.0-android.apk`](downloads/HELLGATE-2D-v1.0.0-android.apk) | [`.apk` (~44.9 KB)](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/HELLGATE-2D-v1.0.0-android.apk) | Signed landscape APK with multi-touch aiming, D-pad, strafe, MAP, USE, and FIRE controls |
+| **Offline Web** | [`downloads/HELLGATE-2D-v1.0.0-standalone.html`](downloads/HELLGATE-2D-v1.0.0-standalone.html) | [`.html` (~90.2 KB)](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/HELLGATE-2D-v1.0.0-standalone.html) | Single-file HTML game — works offline in any browser |
+| **Web Archive** | [`downloads/HELLGATE-2D-v1.0.0-web.zip`](downloads/HELLGATE-2D-v1.0.0-web.zip) | [`.zip`](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/HELLGATE-2D-v1.0.0-web.zip) / [`.tar.gz`](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/HELLGATE-2D-v1.0.0-web.tar.gz) | Static site bundle for hosting anywhere |
+| **Checksums** | [`downloads/SHA256SUMS.txt`](downloads/SHA256SUMS.txt) | [`SHA256SUMS.txt`](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/download/v1.0.0/SHA256SUMS.txt) | SHA-256 verification hashes |
 
 > **Web live preview (auto-deploys via GitHub Pages once the repo is public or on GitHub Pro):** `https://aryanbhai2032-hash.github.io/hellgate-2d/`
 
