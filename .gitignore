@@ -10,3 +10,10 @@ Thumbs.db
 .env.*
 .vscode/
 .idea/
+release/
+android/build/
+android/*.jks
+android/*.keystore
+desktop/app/
+desktop/dist/
+desktop/node_modules/

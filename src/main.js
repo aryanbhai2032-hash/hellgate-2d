@@ -335,6 +335,43 @@ canvas.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
+// Multi-touch drag aiming on canvas (works simultaneously with D-pad & FIRE button)
+let aimTouchId = null;
+let lastAimTouchX = 0;
+
+canvas.addEventListener('touchstart', (e) => {
+  if (state.status !== GAME_STATES.PLAYING) return;
+  sound.unlock();
+  for (const touch of e.changedTouches) {
+    if (aimTouchId === null) {
+      aimTouchId = touch.identifier;
+      lastAimTouchX = touch.clientX;
+    }
+  }
+}, { passive: true });
+
+canvas.addEventListener('touchmove', (e) => {
+  if (state.status !== GAME_STATES.PLAYING || aimTouchId === null) return;
+  for (const touch of e.changedTouches) {
+    if (touch.identifier === aimTouchId) {
+      e.preventDefault();
+      const dx = touch.clientX - lastAimTouchX;
+      lastAimTouchX = touch.clientX;
+      input.lookDelta += dx * 0.0075;
+    }
+  }
+}, { passive: false });
+
+const clearAimTouch = (e) => {
+  for (const touch of e.changedTouches) {
+    if (touch.identifier === aimTouchId) {
+      aimTouchId = null;
+    }
+  }
+};
+canvas.addEventListener('touchend', clearAimTouch, { passive: true });
+canvas.addEventListener('touchcancel', clearAimTouch, { passive: true });
+
 // Touch controls
 document.querySelectorAll('.t-btn').forEach((btn) => {
   const action = btn.dataset.action;
@@ -345,17 +382,24 @@ document.querySelectorAll('.t-btn').forEach((btn) => {
       if (val) input.firePressed = true;
     } else if (action === 'use') {
       if (val) input.usePressed = true;
+    } else if (action === 'map') {
+      if (val) state.mapExpanded = !state.mapExpanded;
     } else if (action in input) {
       input[action] = val;
     }
   };
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    e.stopPropagation();
+    btn.setPointerCapture?.(e.pointerId);
     set(true);
   });
-  btn.addEventListener('pointerup', () => set(false));
+  btn.addEventListener('pointerup', (e) => {
+    e.stopPropagation();
+    set(false);
+  });
   btn.addEventListener('pointercancel', () => set(false));
-  btn.addEventListener('pointerleave', () => set(false));
+  btn.addEventListener('lostpointercapture', () => set(false));
 });
 
 let lastTime = performance.now();

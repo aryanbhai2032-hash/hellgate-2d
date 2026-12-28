@@ -1,0 +1,41 @@
+{
+  "name": "hellgate-2d-desktop",
+  "version": "1.0.0",
+  "description": "HELLGATE 2D — Standalone Windows portable executable",
+  "author": "aryanbhai2032-hash",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.hellgate2d.app",
+    "productName": "HELLGATE 2D",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "icon.ico",
+      "icon.png",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "HELLGATE-2D-v${version}-windows-x64.exe"
+    },
+    "portable": {
+      "artifactName": "HELLGATE-2D-v${version}-windows-x64.exe"
+    }
+  }
+}

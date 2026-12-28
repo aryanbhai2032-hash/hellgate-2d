@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#191614">
   <meta name="description" content="HELLGATE 2D — A retro Doom-style 2.5D raycaster FPS built with vanilla HTML5 Canvas, procedural textures, Web Audio, and zero runtime dependencies.">
   <title>HELLGATE 2D — Retro Raycaster Shooter</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316100e'/%3E%3Cpath d='M6 8h6v6h8V8h6v16h-6v-6h-8v6H6z' fill='%23d9261c'/%3E%3Crect x='12' y='13' width='8' height='6' fill='%23f5b700'/%3E%3C/svg%3E">
@@ -66,7 +68,11 @@
 
       <div id="touch-controls" class="touch-controls" aria-hidden="true">
         <div class="touch-pad">
-          <button type="button" data-action="forward" class="t-btn">▲</button>
+          <div class="t-row">
+            <button type="button" data-action="strafeLeft" class="t-btn mini">QL</button>
+            <button type="button" data-action="forward" class="t-btn">▲</button>
+            <button type="button" data-action="strafeRight" class="t-btn mini">QR</button>
+          </div>
           <div class="t-row">
             <button type="button" data-action="turnLeft" class="t-btn">◄</button>
             <button type="button" data-action="backward" class="t-btn">▼</button>
@@ -74,7 +80,10 @@
           </div>
         </div>
         <div class="touch-actions">
-          <button type="button" data-action="use" class="t-btn action">USE</button>
+          <div class="t-row">
+            <button type="button" data-action="map" class="t-btn action">MAP</button>
+            <button type="button" data-action="use" class="t-btn action">USE</button>
+          </div>
           <button type="button" data-action="fire" class="t-btn fire">FIRE</button>
         </div>
       </div>

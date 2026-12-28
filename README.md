@@ -1,13 +1,24 @@
 # HELLGATE 2D
 
 [![CI](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/ci.yml/badge.svg)](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/ci.yml)
-[![Deploy GitHub Pages](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/deploy-pages.yml)
+[![Release](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/release.yml/badge.svg)](https://github.com/aryanbhai2032-hash/hellgate-2d/releases)
 [![CodeQL](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/codeql.yml/badge.svg)](https://github.com/aryanbhai2032-hash/hellgate-2d/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 
-A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** built with vanilla HTML5 Canvas, procedural pixel-art textures, Web Audio SFX, and a fully automated GitHub repository pipeline.
+A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** playable on **Windows (`.exe`)**, **Android (`.apk`)**, and **Web** — with procedural pixel-art textures, Web Audio SFX, multi-touch mobile controls, and a fully automated GitHub repository pipeline.
 
-> **Play live (auto-deploys via GitHub Pages once the repository is public or on GitHub Pro):** `https://aryanbhai2032-hash.github.io/hellgate-2d/`
+## Downloads
+
+Grab the latest builds directly from [**GitHub Releases**](https://github.com/aryanbhai2032-hash/hellgate-2d/releases/latest):
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| **Windows (x64)** | `HELLGATE-2D-v1.0.0-windows-x64.exe` | Portable standalone executable — double-click and play (`F11` toggles fullscreen) |
+| **Android (7.0+)** | `HELLGATE-2D-v1.0.0-android.apk` | Signed landscape APK with multi-touch aiming, D-pad, strafe, MAP, USE, and FIRE controls |
+| **Offline Web** | `HELLGATE-2D-v1.0.0-standalone.html` | Single-file HTML game — works offline in any browser |
+| **Web Archive** | `HELLGATE-2D-v1.0.0-web.zip` / `.tar.gz` | Static site bundle for hosting anywhere |
+
+> **Web live preview (auto-deploys via GitHub Pages once the repo is public or on GitHub Pro):** `https://aryanbhai2032-hash.github.io/hellgate-2d/`
 
 ## Features
 
@@ -16,11 +27,13 @@ A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** built with 
 - **3 Weapons** — Pistol (`1`), Pump Combat Shotgun (`2`), and Plasma Repeater (`3`) with recoil, muzzle flashes, and dynamic lighting.
 - **Enemies & Chain-Reaction Barrels** — Guards, fire-hurling Imps, floating Cacodemons, and explosive barrels.
 - **Procedural Web Audio Synthesizer** (`src/audio.js`) — punchy retro sound effects with zero external audio files.
-- **Classic Status Bar HUD** — ammo, health, armor, weapon slots, keycard indicator, live animated marine portrait, and toggleable tactical 2D radar (`Tab` / `M`).
+- **Cross-Platform Ready** — fullscreen landscape Android WebView shell (`android/`), portable Windows Electron wrapper (`desktop/`), and single-file offline web bundler (`scripts/build.mjs`).
+- **Classic Status Bar HUD** — ammo, health, armor, weapon slots, keycard indicator, live animated marine portrait, and toggleable tactical 2D radar (`Tab` / `M` / `MAP` button).
 - **Automated Verification** (`tests/game.test.js`) — Node.js unit tests checking sealed map perimeters, entity placement, BFS exit/keycard reachability, raycasting accuracy, movement, combat, armor absorption, barrel blasts, and texture buffers.
 
 ## Controls
 
+### Desktop (Windows / Web)
 | Action | Key / Input |
 | --- | --- |
 | Move / Strafe | `W` `A` `S` `D` or `↑` `↓` |
@@ -29,64 +42,53 @@ A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** built with 
 | Open Door / Exit | `E` |
 | Switch Weapon | `1` / `2` / `3` or Mouse Wheel |
 | Toggle Large Map | `Tab` or `M` |
+| Fullscreen (EXE) | `F11` |
 | Pause / Resume | `P` or `Esc` |
 | Restart Level | `R` |
 
-## Local Development
+### Android (Touch)
+- **Left thumb D-pad**: `▲` `▼` move, `◄` `►` turn, `QL` `QR` strafe
+- **Slide right side of screen**: smooth multi-touch FPS aiming
+- **Right action cluster**: `FIRE`, `USE` (doors/exit), `MAP` (toggle radar)
+- **Bottom HUD weapon slots**: tap `1 PST`, `2 SHG`, or `3 PLS`
 
-Requires Node.js `>= 20` (no `npm install` needed — zero external dependencies).
+## Local Build
+
+Requires Node.js `>= 20` (zero runtime dependencies).
 
 ```bash
-npm run dev      # Start local server at http://127.0.0.1:4173
-npm run lint     # Run syntax, static safety, JSON, and HTML asset checks
-npm test         # Run Node built-in unit tests
-npm run build    # Build production bundle into dist/
-npm run verify   # Run lint + test + build
+npm run dev          # Start local server at http://127.0.0.1:4173
+npm run lint         # Run syntax, static safety, JSON, and HTML asset checks
+npm test             # Run Node built-in unit tests
+npm run build        # Build dist/ + dist/standalone.html
+npm run build:icons  # Regenerate Android mipmap PNGs + Windows multi-res icon.ico
+npm run build:apk    # Build & sign Android APK (requires Java 11+ & Android SDK)
+npm run verify       # Run lint + test + build
 ```
 
-## Project Structure
-
-```text
-hellgate-2d/
-├── index.html              # Game viewport, HUD status bar, and overlays
-├── styles.css              # Retro industrial Doom styling + responsive layout
-├── src/
-│   ├── audio.js            # Procedural Web Audio API SFX engine
-│   ├── engine.js           # Pure headless game simulation
-│   ├── levels.js           # Tile types, weapons, enemies, and 3 maps
-│   ├── main.js             # Input bindings, game loop, and HUD sync
-│   ├── raycaster.js        # DDA raycaster + line-of-sight checks
-│   ├── renderer.js         # Walls, Z-buffered sprites, weapons, minimap, face
-│   └── textures.js         # Procedural 32x32 pixel-art wall/door textures
-├── tests/
-│   └── game.test.js        # Automated Node.js unit test suite
-├── scripts/
-│   ├── build.mjs           # Static dist/ bundler with build metadata
-│   ├── lint.mjs            # Zero-dependency syntax/security/asset validator
-│   └── serve.mjs           # Local static dev server
-└── .github/                # Full GitHub Actions CI/CD & repo automation
+For Windows `.exe` locally on Windows:
+```bash
+npm run verify
+cp dist/standalone.html desktop/app/index.html
+cd desktop && npm install && npm run dist:win
 ```
 
 ## GitHub Automation
 
 | Automation | File | Trigger |
 | --- | --- | --- |
-| CI Matrix (`Node 20 & 22`) | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Push, PR, manual |
-| GitHub Pages Auto-Deploy | [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) | Push to `main`, manual |
-| Automated Releases + SHA-256 | [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag `v*`, manual |
+| CI Matrix (`Node 20 & 22`) + APK check | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Push, PR, manual |
+| Multi-Platform Release (`.exe`, `.apk`, Web) | [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag `v*`, manual |
+| GitHub Pages Auto-Deploy | [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) | Push to `main` (public/Pro), manual |
 | CodeQL Security Scanning | [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) | Push, PR, weekly |
 | PR Auto-Labeler | [`.github/workflows/auto-label.yml`](.github/workflows/auto-label.yml) | Pull requests |
 | Dependabot Updates | [`.github/dependabot.yml`](.github/dependabot.yml) | Weekly schedule |
-| Issue Forms & PR Template | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | New issues & PRs |
 
-### Cutting a Release
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-GitHub Actions automatically runs verification, builds `dist/`, packages `.tar.gz` and `.zip` archives with `SHA256SUMS.txt`, and publishes a GitHub Release with generated notes.
+### Optional Persistent Android Signing
+To sign future Android releases with the same key (enabling in-place APK upgrades on phones), add these repository secrets under **Settings → Secrets and variables → Actions**:
+- `ANDROID_KEYSTORE_BASE64` — base64-encoded `.jks` keystore file
+- `ANDROID_KEYSTORE_PASSWORD` — keystore password
+- `ANDROID_KEY_ALIAS` — signing key alias
 
 ## License
 

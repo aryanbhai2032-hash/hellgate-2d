@@ -1,4 +1,4 @@
-name: Release
+name: Release (Web + Android APK + Windows EXE)
 
 on:
   push:
@@ -15,23 +15,13 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Package and publish release
+  meta:
+    name: Resolve version tag
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.get.outputs.tag }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Verify and build
-        run: npm run verify
-
-      - name: Determine release version
-        id: meta
+      - id: get
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="${{ inputs.tag }}"
@@ -39,23 +29,152 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "name=hellgate-2d-${TAG}" >> "$GITHUB_OUTPUT"
 
-      - name: Create release archives and checksums
+  build-web:
+    name: Build Web bundle
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify and build
+        run: npm run verify
+
+      - name: Package web archives
         run: |
           mkdir -p release
-          tar -czf "release/${{ steps.meta.outputs.name }}.tar.gz" -C dist .
-          (cd dist && zip -r "../release/${{ steps.meta.outputs.name }}.zip" .)
-          (cd release && sha256sum *.tar.gz *.zip > SHA256SUMS.txt)
-          cat release/SHA256SUMS.txt
+          TAG="${{ needs.meta.outputs.tag }}"
+          tar -czf "release/HELLGATE-2D-${TAG}-web.tar.gz" -C dist .
+          (cd dist && zip -r "../release/HELLGATE-2D-${TAG}-web.zip" .)
+          cp dist/standalone.html "release/HELLGATE-2D-${TAG}-standalone.html"
 
-      - name: Publish GitHub Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-assets
+          path: release/*
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Restore optional signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/release.jks
+            echo "ANDROID_KEYSTORE_PATH=$PWD/android/release.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and verify signed APK
+        env:
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: node scripts/build-apk.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release/*.apk
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows portable EXE
+    needs: meta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify and build standalone bundle
+        run: npm run verify
+
+      - name: Stage game into Electron desktop app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop/app | Out-Null
+          Copy-Item dist/standalone.html desktop/app/index.html -Force
+
+      - name: Install desktop packaging dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows portable EXE
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win portable --x64 --publish never
+
+      - name: Collect EXE artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $tag = "${{ needs.meta.outputs.tag }}"
+          $exe = Get-ChildItem -Path desktop/dist -Filter *.exe | Select-Object -First 1
+          if (-not $exe) { throw "No .exe produced in desktop/dist" }
+          Copy-Item $exe.FullName "release/HELLGATE-2D-$tag-windows-x64.exe" -Force
+          Get-Item "release/HELLGATE-2D-$tag-windows-x64.exe" | Format-List Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: release/*.exe
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: [meta, build-web, build-android, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release with APK, EXE, and Web builds
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: HELLGATE 2D ${{ steps.meta.outputs.tag }}
+          tag_name: ${{ needs.meta.outputs.tag }}
+          name: HELLGATE 2D ${{ needs.meta.outputs.tag }}
           generate_release_notes: true
-          files: |
-            release/*.tar.gz
-            release/*.zip
-            release/SHA256SUMS.txt
+          body: |
+            ## Downloads
+
+            - **Windows (portable, double-click to play):** `HELLGATE-2D-${{ needs.meta.outputs.tag }}-windows-x64.exe`
+            - **Android (APK, Android 7.0+ / landscape touch controls):** `HELLGATE-2D-${{ needs.meta.outputs.tag }}-android.apk`
+            - **Offline Single-File Web:** `HELLGATE-2D-${{ needs.meta.outputs.tag }}-standalone.html`
+            - **Web Archive:** `HELLGATE-2D-${{ needs.meta.outputs.tag }}-web.zip` / `.tar.gz`
+
+            Verify integrity with `SHA256SUMS.txt`.
+          files: release/*
