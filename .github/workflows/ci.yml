@@ -43,7 +43,7 @@ jobs:
 
       - name: Upload dist artifact
         if: matrix.node == 22
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hellgate-2d-dist
           path: dist/
@@ -71,7 +71,7 @@ jobs:
         run: npm run build:apk
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hellgate-2d-android-apk
           path: release/*.apk
