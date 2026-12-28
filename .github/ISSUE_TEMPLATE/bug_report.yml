@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a gameplay bug, visual glitch, or automation issue
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start E1M1
+        2. Walk to...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Sector / Area
+      options:
+        - E1M1 — UAC Hangar
+        - E1M2 — Reactor Core
+        - E1M3 — Hellgate Citadel
+        - HUD / Menus
+        - GitHub Actions / CI
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: e.g. Chrome 131 on Linux / Firefox on Windows

@@ -1,0 +1,30 @@
+{
+  "name": "hellgate-2d",
+  "version": "1.0.0",
+  "description": "A retro 2D/2.5D Doom-style raycaster shooter built with vanilla HTML5 Canvas, Web Audio, and zero runtime dependencies.",
+  "type": "module",
+  "private": false,
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test tests/*.test.js",
+    "verify": "npm run lint && npm test && npm run build"
+  },
+  "keywords": [
+    "doom",
+    "raycaster",
+    "game",
+    "html5-canvas",
+    "fps",
+    "retro",
+    "vanilla-js",
+    "web-audio",
+    "github-pages"
+  ],
+  "author": "aryanbhai2032-hash",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

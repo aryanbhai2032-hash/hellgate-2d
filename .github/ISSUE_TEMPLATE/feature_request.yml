@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose a new weapon, demon, level, or automation upgrade
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature idea
+      description: Describe what you would like to add to HELLGATE 2D.
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Why would it make the game better?
+    validations:
+      required: false

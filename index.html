@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="HELLGATE 2D — A retro Doom-style 2.5D raycaster FPS built with vanilla HTML5 Canvas, procedural textures, Web Audio, and zero runtime dependencies.">
+  <title>HELLGATE 2D — Retro Raycaster Shooter</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316100e'/%3E%3Cpath d='M6 8h6v6h8V8h6v16h-6v-6h-8v6H6z' fill='%23d9261c'/%3E%3Crect x='12' y='13' width='8' height='6' fill='%23f5b700'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game-shell" class="game-shell">
+    <section id="viewport-wrap" class="viewport-wrap" aria-label="Game viewport">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+
+      <div id="crosshair" class="crosshair" aria-hidden="true">
+        <span class="ch-h"></span>
+        <span class="ch-v"></span>
+      </div>
+
+      <div id="minimap-panel" class="minimap-panel" aria-label="Tactical radar">
+        <canvas id="minimap-canvas" width="136" height="136"></canvas>
+        <div id="level-badge" class="level-badge">E1M1</div>
+      </div>
+
+      <div id="message-banner" class="message-banner" role="status" aria-live="polite"></div>
+
+      <div id="overlay-screen" class="overlay-screen active">
+        <div class="overlay-panel">
+          <div class="brand-mark">UAC SECTOR 07 // CLASSIFIED</div>
+          <h1 id="overlay-title" class="overlay-title">HELLGATE 2D</h1>
+          <p id="overlay-subtitle" class="overlay-subtitle">
+            Breach the infested UAC corridors, detonate fuel barrels, grab the yellow keycard, and reach the exit portal.
+          </p>
+
+          <div id="overlay-stats" class="overlay-stats hidden">
+            <div class="stat-box">
+              <span class="stat-label">KILLS</span>
+              <span id="stat-kills" class="stat-value">0/0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="stat-score" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME</span>
+              <span id="stat-time" class="stat-value">00:00</span>
+            </div>
+          </div>
+
+          <div class="overlay-actions">
+            <button id="primary-btn" type="button" class="doom-btn primary">PLAY MISSION</button>
+            <button id="restart-btn" type="button" class="doom-btn secondary hidden">RESTART LEVEL</button>
+          </div>
+
+          <div class="controls-grid" aria-label="Controls">
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move / Strafe</div>
+            <div><kbd>←</kbd><kbd>→</kbd> or <kbd>Mouse</kbd> Aim</div>
+            <div><kbd>Click</kbd> / <kbd>Space</kbd> Fire</div>
+            <div><kbd>E</kbd> Door / Exit</div>
+            <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Weapons</div>
+            <div><kbd>Tab</kbd> / <kbd>M</kbd> Map</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-pad">
+          <button type="button" data-action="forward" class="t-btn">▲</button>
+          <div class="t-row">
+            <button type="button" data-action="turnLeft" class="t-btn">◄</button>
+            <button type="button" data-action="backward" class="t-btn">▼</button>
+            <button type="button" data-action="turnRight" class="t-btn">►</button>
+          </div>
+        </div>
+        <div class="touch-actions">
+          <button type="button" data-action="use" class="t-btn action">USE</button>
+          <button type="button" data-action="fire" class="t-btn fire">FIRE</button>
+        </div>
+      </div>
+    </section>
+
+    <footer id="hud-bar" class="hud-bar" aria-label="Status bar">
+      <div class="hud-cell hud-ammo">
+        <span class="hud-num" id="hud-ammo">50</span>
+        <span class="hud-label" id="hud-ammo-type">BULLETS</span>
+      </div>
+
+      <div class="hud-cell hud-health">
+        <span class="hud-num health-color" id="hud-health">100%</span>
+        <span class="hud-label">HEALTH</span>
+      </div>
+
+      <div class="hud-cell hud-weapons">
+        <div class="weapon-slots">
+          <button type="button" class="w-slot active" data-weapon="0" title="Pistol (1)">1<span>PST</span></button>
+          <button type="button" class="w-slot" data-weapon="1" title="Shotgun (2)">2<span>SHG</span></button>
+          <button type="button" class="w-slot" data-weapon="2" title="Plasma (3)">3<span>PLS</span></button>
+        </div>
+        <span class="hud-label">ARMS</span>
+      </div>
+
+      <div class="hud-cell hud-face">
+        <canvas id="face-canvas" width="48" height="48"></canvas>
+      </div>
+
+      <div class="hud-cell hud-armor">
+        <span class="hud-num armor-color" id="hud-armor">0%</span>
+        <span class="hud-label">ARMOR</span>
+      </div>
+
+      <div class="hud-cell hud-meta">
+        <div class="hud-mini-row">
+          <span class="hud-key-pill" id="hud-key">KEY: --</span>
+          <span class="hud-score" id="hud-kills">K 0/0</span>
+        </div>
+        <div class="hud-mini-row">
+          <span class="hud-score" id="hud-score">00000</span>
+          <button id="mute-btn" type="button" class="hud-icon-btn" title="Toggle Sound">SFX</button>
+          <button id="pause-btn" type="button" class="hud-icon-btn" title="Pause (P)">II</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
