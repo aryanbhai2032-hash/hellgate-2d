@@ -7,7 +7,7 @@
 
 A crisp, zero-dependency retro **Doom-style 2.5D raycaster shooter** built with vanilla HTML5 Canvas, procedural pixel-art textures, Web Audio SFX, and a fully automated GitHub repository pipeline.
 
-> **Play live (once Pages finishes deploying):** `https://aryanbhai2032-hash.github.io/hellgate-2d/`
+> **Play live (auto-deploys via GitHub Pages once the repository is public or on GitHub Pro):** `https://aryanbhai2032-hash.github.io/hellgate-2d/`
 
 ## Features
 
